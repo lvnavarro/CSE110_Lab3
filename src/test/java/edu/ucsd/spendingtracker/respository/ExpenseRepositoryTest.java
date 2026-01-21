@@ -1,9 +1,10 @@
-package edu.ucsd.spendingtracker.repository;
+package edu.ucsd.spendingtracker.respository;
 
 
 import edu.ucsd.spendingtracker.datasource.InMemoryDataSource;
 import edu.ucsd.spendingtracker.model.Category;
 import edu.ucsd.spendingtracker.model.Expense;
+import edu.ucsd.spendingtracker.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -37,13 +38,13 @@ public class ExpenseRepositoryTest {
         double total = repository.getTotal();
 
 
-        assertEquals(40.50, total);
+        assertEquals(30.50, total);
     }
 
 
     @Test
     @DisplayName("Test that getTotal() returns 0.0 when no expenses exist")
     void testGetTotalWithEmptyList() {
-        assertEquals(1.0, repository.getTotal()+2);
+        assertEquals(0, repository.getTotal());
     }
 }
