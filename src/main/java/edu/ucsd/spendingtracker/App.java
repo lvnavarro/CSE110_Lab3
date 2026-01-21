@@ -1,5 +1,6 @@
 package edu.ucsd.spendingtracker;
 
+import edu.ucsd.spendingtracker.model.Category;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -12,19 +13,16 @@ import javafx.scene.text.TextAlignment;
 import javafx.geometry.Insets;
 import javafx.scene.text.*;
 
-// Enum to manage categories and their associated UI colors
-enum Category {
-    FOOD("#FFD1DC"),      // Pastel Pink
-    TRANSPORT("#BCE29E"), // Pastel Green
-    ENTERTAINMENT("#B3E5FC"), // Pastel Blue
-    UTILITIES("#FFF9C4"), // Pastel Yellow
-    OTHER("#E1BEE7");     // Pastel Purple
+import edu.ucsd.spendingtracker.datasource.InMemoryDataSource;
+import edu.ucsd.spendingtracker.model.Model;
+import edu.ucsd.spendingtracker.presenter.SpendingPresenter;
+import edu.ucsd.spendingtracker.repository.ExpenseRepository;
+import edu.ucsd.spendingtracker.view.SpendingView;
 
-    public final String color;
-    Category(String color) {
-        this.color = color;
-    }
-}
+import edu.ucsd.spendingtracker.presenter.PresenterManager;
+import edu.ucsd.spendingtracker.presenter.SummaryPresenter;
+import edu.ucsd.spendingtracker.view.SummaryView;
+
 
 class Expense extends HBox {
 
@@ -134,16 +132,28 @@ class AppFrame extends BorderPane {
 public class App extends Application {
 
     @Override
-    public void start(Stage primaryStage) throws Exception {
-        AppFrame root = new AppFrame();
+    public void start(Stage primaryStage) {
+        InMemoryDataSource dataSource = InMemoryDataSource.getDefaultDataSource();
+        ExpenseRepository repository = new ExpenseRepository(dataSource);
 
-        primaryStage.setTitle("Spending Tracker");
-        primaryStage.setScene(new Scene(root, 500, 600));
-        primaryStage.setResizable(false);
-        primaryStage.show();
+        Model sharedModel = new Model(repository);
+        
+        SpendingView spendingView = new SpendingView();
+        SummaryView summaryView = new SummaryView();
+
+        SpendingPresenter listPresenter = new SpendingPresenter(sharedModel, spendingView);
+        SummaryPresenter summaryPresenter = new SummaryPresenter(sharedModel, summaryView);
+
+        // primaryStage.setTitle("Spending Tracker");
+        // primaryStage.setScene(new Scene(view, 500, 600));
+        // primaryStage.setResizable(false);
+        // primaryStage.show();
+
+        PresenterManager manager = new PresenterManager();
+        manager.defineInteractions(primaryStage, "Spending Tracker", listPresenter, summaryPresenter);
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) { 
         launch(args);
     }
 }
